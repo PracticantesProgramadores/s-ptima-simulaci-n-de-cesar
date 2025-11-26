@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally del Conocimiento</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Pantalla de bienvenida -->
+  <div id="landing" class="landing">
+    <div class="landing-box">
+      <h1 class="landing-title">Rally del Conocimiento</h1>
+      <p class="landing-sub">Hegemonía Liberal (1930–1946) y El Bogotazo</p>
+      <button id="goPlay" class="landing-btn">Comenzar Juego</button>
+    </div>
+  </div>
+
+  <!-- Contenedor principal del juego -->
+  <div class="wrap" style="display:none">
+    <!-- Encabezado -->
+    <header class="header">
+      <h2 class="title">Rally del Conocimiento — Hegemonía Liberal (1930–1946)</h2>
+    </header>
+
+    <!-- Instrucciones -->
+    <section class="intro">
+      <h3 class="intro-title">📋 Cómo jugar</h3>
+      <div class="intro-content">
+        <div>1️⃣ Configura las casillas, avance, vidas y tiempo por pregunta</div>
+        <div>2️⃣ Presiona <strong>Iniciar</strong> para comenzar la carrera</div>
+        <div>3️⃣ Lee cada pregunta sobre el periodo 1930–1946 y selecciona tu respuesta</div>
+        <div>4️⃣ Escribe una justificación de tu respuesta (opcional pero suma puntos)</div>
+        <div>5️⃣ Avanza casillas por aciertos, retrocede por errores</div>
+        <div>🏁 Gana llegando a la meta o respondiendo todas las preguntas</div>
+      </div>
+    </section>
+
+    <!-- Controles de configuración -->
+    <section class="controls">
+      <div class="control-item">
+        <label for="cells">Casillas totales</label>
+        <input id="cells" type="number" min="10" max="50" value="20">
+      </div>
+      <div class="control-item">
+        <label for="step">Avance por acierto</label>
+        <select id="step">
+          <option value="1">1 casilla</option>
+          <option value="2" selected>2 casillas</option>
+          <option value="3">3 casillas</option>
+        </select>
+      </div>
+      <div class="control-item">
+        <label for="lives">Vidas</label>
+        <select id="lives">
+          <option value="1">1 vida</option>
+          <option value="2">2 vidas</option>
+          <option value="3" selected>3 vidas</option>
+        </select>
+      </div>
+      <div class="control-item">
+        <label for="seconds">Tiempo por pregunta</label>
+        <select id="seconds">
+          <option value="10">10 segundos</option>
+          <option value="15">15 segundos</option>
+          <option value="20" selected>20 segundos</option>
+          <option value="30">30 segundos</option>
+        </select>
+      </div>
+      <div class="control-item">
+        <label for="mode">Modo de juego</label>
+        <select id="mode">
+          <option value="individual" selected>Individual</option>
+          <option value="equipos">Por equipos</option>
+        </select>
+      </div>
+      <div class="control-item" style="align-self:flex-end">
+        <button id="start" class="btn-start">🏁 Iniciar Rally</button>
+      </div>
+    </section>
+
+    <!-- Estadísticas del juego -->
+    <section class="stats" id="stats" style="display:none">
+      <div class="badge badge-position">
+        📍 Posición: <span id="pos">0</span>/<span id="total">20</span>
+      </div>
+      <div class="badge badge-lives">
+        ❤️ Vidas: <span id="lif">3</span>
+      </div>
+      <div class="badge badge-points">
+        ⭐ Puntos: <span id="pts">0</span>
+      </div>
+      <div class="badge badge-timer">
+        ⏱️ Tiempo: <span class="timer" id="tim">0</span>s
+      </div>
+    </section>
+
+    <!-- Pista de carrera -->
+    <section class="track-wrap" id="trackWrap" style="display:none">
+      <div id="track" class="track"></div>
+      <div id="car" class="car">
+        <svg class="car-svg" viewBox="0 0 120 60" width="120" height="60" aria-label="Carro de carreras">
+          <defs>
+            <linearGradient id="carBody" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#1e40af"/>
+            </linearGradient>
+          </defs>
+          <!-- Carrocería -->
+          <rect x="14" y="20" rx="8" ry="8" width="92" height="26" fill="url(#carBody)"/>
+          <!-- Cabina -->
+          <rect x="40" y="10" rx="6" ry="6" width="40" height="18" fill="#3b82f6"/>
+          <!-- Rueda trasera -->
+          <circle cx="36" cy="48" r="9" fill="#0f172a"/>
+          <circle cx="36" cy="48" r="4" fill="#94a3b8"/>
+          <!-- Rueda delantera -->
+          <circle cx="86" cy="48" r="9" fill="#0f172a"/>
+          <circle cx="86" cy="48" r="4" fill="#94a3b8"/>
+          <!-- Ventanas -->
+          <rect x="22" y="26" width="18" height="8" rx="3" fill="#93c5fd" opacity="0.7"/>
+          <rect x="64" y="26" width="18" height="8" rx="3" fill="#93c5fd" opacity="0.7"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Sección de preguntas -->
+    <section id="question" class="question" style="display:none">
+      <div class="q-meta">
+        <span id="qcat" class="chip"></span>
+        <span id="qnum" class="chip"></span>
+      </div>
+      <div class="q-text" id="qtext"></div>
+      <div class="options" id="opts"></div>
+      
+      <div class="justify-section">
+        <label for="justify">💭 Justifica tu respuesta (opcional - suma puntos extra):</label>
+        <textarea 
+          id="justify" 
+          class="justify" 
+          rows="3" 
+          placeholder="Explica por qué elegiste esta opción (mínimo 2-3 líneas para puntaje completo)"></textarea>
+      </div>
+
+      <div id="fb" class="feedback" style="display:none"></div>
+      
+      <button id="next" class="btn-next" style="display:none">
+        Siguiente pregunta →
+      </button>
+    </section>
+
+    <!-- Pantalla de resultados finales -->
+    <section id="end" class="end" style="display:none">
+      <div class="end-header">
+        <h2 id="endmsg" class="end-title"></h2>
+      </div>
+
+      <div class="stats-summary">
+        <div class="stat-box">
+          <div class="stat-icon">✅</div>
+          <div class="stat-number" id="correctCount">0</div>
+          <div class="stat-label">Respuestas correctas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon">❌</div>
+          <div class="stat-number" id="wrongCount">0</div>
+          <div class="stat-label">Respuestas incorrectas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-number" id="finalPoints">0</div>
+          <div class="stat-label">Puntos totales</div>
+        </div>
+      </div>
+
+      <div class="final-score">
+        <div class="final-label">Tu calificación:</div>
+        <div class="final-value">
+          <span id="rTotal">0</span>
+        </div>
+        <div class="final-grade" id="grade"></div>
+      </div>
+
+      <button id="restart" class="btn-restart">
+        🔄 Jugar de nuevo
+      </button>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
